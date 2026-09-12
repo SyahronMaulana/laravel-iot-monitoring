@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AlarmLog;
 use App\Models\Node;
 use App\Models\RelayControl;
+use App\Support\SensorLogAggregator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
@@ -20,7 +21,7 @@ class DashboardController extends Controller
 
     public function data(): JsonResponse
     {
-        $nodes = Node::with('status')->where('status', 'active')->orderBy('node_id')->get();
+        $nodes = Node::with('deviceStatus')->where('status', 'active')->orderBy('node_id')->get();
 
         $payload = $nodes->map(function (Node $node): array {
             $state = $node->computedStatus();
@@ -30,12 +31,12 @@ class DashboardController extends Controller
                 'node_id' => $node->node_id,
                 'nama_node' => $node->nama_node,
                 'lokasi' => $node->lokasi,
-                'suhu' => (float) ($node->status?->suhu ?? 0),
-                'kelembapan' => (float) ($node->status?->kelembapan ?? 0),
-                'asap' => (int) ($node->status?->asap ?? 0),
+                'suhu' => (float) ($node->deviceStatus?->suhu ?? 0),
+                'kelembapan' => (float) ($node->deviceStatus?->kelembapan ?? 0),
+                'asap' => (int) ($node->deviceStatus?->asap ?? 0),
                 'online' => $state !== 'offline',
                 'status' => $state,
-                'last_update' => optional($node->status?->last_update)->diffForHumans() ?? '-',
+                'last_update' => optional($node->deviceStatus?->last_update)->diffForHumans() ?? '-',
                 'detail_url' => route('nodes.show', $node),
             ];
         });
@@ -50,6 +51,18 @@ class DashboardController extends Controller
             ],
             'nodes' => $payload->values(),
             'relay' => RelayControl::latest()->first(),
+        ]);
+    }
+
+    public function chart(SensorLogAggregator $aggregator): JsonResponse
+    {
+        $averages = $aggregator->averages('24h');
+
+        return response()->json([
+            'labels' => $averages->pluck('label'),
+            'suhu' => $averages->pluck('suhu'),
+            'kelembapan' => $averages->pluck('kelembapan'),
+            'asap' => $averages->pluck('asap'),
         ]);
     }
 }

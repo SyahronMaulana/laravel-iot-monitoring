@@ -2,57 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SensorLog;
+use App\Support\SensorLogAggregator;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportController extends Controller
 {
-    public function sensorLogs(Request $request): StreamedResponse
+    public function sensorLogs(Request $request, SensorLogAggregator $aggregator): StreamedResponse
     {
-        $query = SensorLog::with('node')->orderByDesc('created_at');
+        $range = $request->query('range', '24h');
+        abort_unless(in_array($range, ['24h', '7d', '30d', '1y'], true), 422);
+        $averages = $aggregator->averages($range);
 
-        if ($request->filled('from')) {
-            $query->whereDate('created_at', '>=', $request->date('from'));
-        }
-
-        if ($request->filled('to')) {
-            $query->whereDate('created_at', '<=', $request->date('to'));
-        }
-
-        if ($request->filled('month')) {
-            $query->whereYear('created_at', substr($request->month, 0, 4))
-                ->whereMonth('created_at', substr($request->month, 5, 2));
-        }
-
-        if ($request->filled('year')) {
-            $query->whereYear('created_at', $request->integer('year'));
-        }
-
-        $format = $request->query('format', 'csv');
-        $extension = $format === 'excel' ? 'xls' : 'csv';
-
-        return response()->streamDownload(function () use ($query): void {
+        return response()->streamDownload(function () use ($averages): void {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['timestamp', 'node_id', 'nama_node', 'lokasi', 'suhu', 'kelembapan', 'asap']);
+            fputcsv($handle, ['periode', 'rata_rata_suhu_c', 'rata_rata_kelembapan_persen', 'rata_rata_asap_gas', 'jumlah_sampel', 'jumlah_node']);
 
-            $query->chunk(1000, function ($logs) use ($handle): void {
-                foreach ($logs as $log) {
-                    fputcsv($handle, [
-                        $log->created_at,
-                        $log->node->node_id,
-                        $log->node->nama_node,
-                        $log->node->lokasi,
-                        $log->suhu,
-                        $log->kelembapan,
-                        $log->asap,
-                    ]);
-                }
-            });
+            foreach ($averages as $average) {
+                fputcsv($handle, [$average['label'], $average['suhu'], $average['kelembapan'], $average['asap'], $average['samples'], $average['nodes']]);
+            }
 
             fclose($handle);
-        }, 'urecel-sensor-logs-'.now()->format('Ymd-His').'.'.$extension, [
-            'Content-Type' => $extension === 'xls' ? 'application/vnd.ms-excel' : 'text/csv',
+        }, 'urecel-rerata-semua-node-'.$range.'-'.now()->format('Ymd-His').'.csv', [
+            'Content-Type' => 'text/csv',
         ]);
     }
 }

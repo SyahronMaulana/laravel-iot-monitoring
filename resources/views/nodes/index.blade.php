@@ -6,11 +6,11 @@
     <form class="mb-3"><input name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari node atau lokasi"></form>
     <div class="panel p-3 table-responsive">
         <table class="table align-middle">
-            <thead><tr><th>Node ID</th><th>Nama</th><th>Lokasi</th><th>Status</th><th>Last Seen</th><th></th></tr></thead>
+            <thead><tr><th>Node ID</th><th>Nama</th><th>Lokasi</th><th>Sensor Suhu</th><th>Sensor Kelembapan</th><th>Sensor Asap</th><th>Status</th><th>Last Seen</th><th></th></tr></thead>
             <tbody>
             @foreach($nodes as $node)
                 <tr>
-                    <td>{{ $node->node_id }}</td><td>{{ $node->nama_node }}</td><td>{{ $node->lokasi }}</td><td>{{ $node->status }}</td><td>{{ $node->last_seen }}</td>
+                    <td>{{ $node->node_id }}</td><td>{{ $node->nama_node }}</td><td>{{ $node->lokasi }}</td><td>{{ $node->deviceStatus?->suhu ?? 0 }} C</td><td>{{ $node->deviceStatus?->kelembapan ?? 0 }}%</td><td>{{ $node->deviceStatus?->asap ?? 0 }}</td><td>{{ $node->status }}</td><td>{{ $node->last_seen }}</td>
                     <td class="text-end">
                         <a class="btn btn-sm btn-outline-info" href="{{ route('nodes.show', $node) }}">Detail</a>
                         <a class="btn btn-sm btn-outline-warning" href="{{ route('nodes.edit', $node) }}">Edit</a>

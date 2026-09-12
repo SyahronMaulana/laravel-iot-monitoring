@@ -11,9 +11,9 @@
 
     <div class="row g-3 mb-4">
         <div class="col-md-3"><div class="metric"><small>Status</small><div class="h4 text-uppercase">{{ $node->computedStatus() }}</div></div></div>
-        <div class="col-md-3"><div class="metric"><small>Suhu</small><div class="h4">{{ $node->status?->suhu ?? 0 }} C</div></div></div>
-        <div class="col-md-3"><div class="metric"><small>Kelembapan</small><div class="h4">{{ $node->status?->kelembapan ?? 0 }}%</div></div></div>
-        <div class="col-md-3"><div class="metric"><small>Asap/Gas</small><div class="h4">{{ $node->status?->asap ?? 0 }}</div></div></div>
+        <div class="col-md-3"><div class="metric"><small>Sensor Suhu</small><div class="h4">{{ $node->deviceStatus?->suhu ?? 0 }} C</div></div></div>
+        <div class="col-md-3"><div class="metric"><small>Sensor Kelembapan</small><div class="h4">{{ $node->deviceStatus?->kelembapan ?? 0 }}%</div></div></div>
+        <div class="col-md-3"><div class="metric"><small>Sensor Asap/Gas</small><div class="h4">{{ $node->deviceStatus?->asap ?? 0 }}</div></div></div>
     </div>
 
     <div class="panel p-3 mb-4">

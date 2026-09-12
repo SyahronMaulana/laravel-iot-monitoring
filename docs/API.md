@@ -1,4 +1,4 @@
-# URECEL Foam Monitoring Center API
+# Monitoring Center API
 
 Base URL untuk Laravel lokal: `http://localhost:8000/api`.
 

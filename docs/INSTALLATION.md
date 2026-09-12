@@ -19,15 +19,15 @@ php artisan serve
 
 Default accounts:
 
-- Admin: `admin@urecel.local` / `password`
-- Operator: `operator@urecel.local` / `password`
+- Admin: `admin@admin.local` / `password`
+- Operator: `operator@operator.local` / `password`
 
 ## MySQL
 
 Buat database:
 
 ```sql
-CREATE DATABASE urecel_foam_monitoring CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE iot_monitoring CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 Pastikan `.env` berisi:
@@ -36,7 +36,7 @@ Pastikan `.env` berisi:
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=urecel_foam_monitoring
+DB_DATABASE=iot_monitoring
 DB_USERNAME=root
 DB_PASSWORD=
 ```

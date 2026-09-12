@@ -28,7 +28,12 @@ class Node extends Model
         ];
     }
 
-    public function status(): HasOne
+    /**
+     * Latest readings for the three installed sensors: temperature, humidity,
+     * and smoke/gas. The relation deliberately does not use the name `status`,
+     * because nodes also have a `status` database column.
+     */
+    public function deviceStatus(): HasOne
     {
         return $this->hasOne(DeviceStatus::class);
     }
@@ -50,15 +55,17 @@ class Node extends Model
 
     public function computedStatus(): string
     {
-        if (! $this->status || ! $this->status->online || ! $this->last_seen || $this->last_seen->lt(now()->subSeconds(60))) {
+        $deviceStatus = $this->deviceStatus;
+
+        if (! $deviceStatus || ! $deviceStatus->online || ! $this->last_seen || $this->last_seen->lt(now()->subSeconds(60))) {
             return 'offline';
         }
 
-        if ($this->status->asap >= 1800) {
+        if ($deviceStatus->asap >= 1800) {
             return 'danger';
         }
 
-        if ($this->status->suhu >= 35) {
+        if ($deviceStatus->suhu >= 35) {
             return 'warning';
         }
 

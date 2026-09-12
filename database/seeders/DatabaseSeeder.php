@@ -18,15 +18,15 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $admin = User::factory()->create([
-            'name' => 'URECEL Admin',
-            'email' => 'admin@urecel.local',
+            'name' => 'Admin',
+            'email' => 'admin@admin.local',
             'password' => Hash::make('password'),
             'role' => 'admin',
         ]);
 
         User::factory()->create([
             'name' => 'Control Operator',
-            'email' => 'operator@urecel.local',
+            'email' => 'operator@operator.local',
             'password' => Hash::make('password'),
             'role' => 'operator',
         ]);

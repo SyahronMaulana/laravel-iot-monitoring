@@ -8,11 +8,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-class HistoricalController extends Controller
+class StatusController extends Controller
 {
     public function index(): View
     {
-        return view('historical.index', ['nodes' => Node::orderBy('node_id')->get()]);
+        return view('status.index', ['nodes' => Node::orderBy('node_id')->get()]);
     }
 
     public function compare(Request $request): JsonResponse
